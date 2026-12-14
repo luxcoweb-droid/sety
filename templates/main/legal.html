@@ -1,0 +1,50 @@
+{% extends "main/base.html" %}
+
+{% block title %}Legal &amp; Privacy — Sety Kenya{% endblock %}
+{% block meta_description %}Privacy policy, discreet billing &amp; shipping terms, 18+ adult wellness notice, and hygiene return policy for Sety Kenya.{% endblock %}
+
+{% block main_content %}
+<section class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-10 py-10 sm:py-14">
+  <nav aria-label="Breadcrumb" class="text-xs text-[#6E6573] mb-4">
+    <ol class="flex items-center gap-2">
+      <li><a href="{% url 'main:home' %}" class="hover:text-[#242027]">Home</a></li>
+      <li aria-hidden="true">/</li>
+      <li class="font-medium text-[#242027]">Legal &amp; Privacy</li>
+    </ol>
+  </nav>
+
+  <header class="pb-8 border-b border-[#E8DCE0]">
+    <h1 class="font-serif text-4xl sm:text-5xl font-semibold text-[#242027]">
+      {% block legal_heading %}Legal &amp; Privacy Standards{% endblock %}
+    </h1>
+    <p class="mt-3 text-sm sm:text-base text-[#6E6573]">
+      {% block legal_intro %}Base legal layout for Sety Kenya policies, discreet shipping commitments, and adult wellness compliance.{% endblock %}
+    </p>
+  </header>
+
+  <div class="mt-8 space-y-8 text-sm sm:text-base leading-relaxed text-[#242027]/85">
+    {% block legal_body %}
+    <article class="rounded-2xl border border-[#242027]/10 p-6 sm:p-8 space-y-2">
+      <h2 class="font-serif text-2xl font-semibold text-[#242027]">1. 18+ Adult Wellness Notice</h2>
+      <p class="text-[#6E6573]">
+        All products and content on Sety Kenya are intended strictly for consenting adults aged 18 years and older.
+      </p>
+    </article>
+
+    <article class="rounded-2xl border border-[#242027]/10 p-6 sm:p-8 space-y-2">
+      <h2 class="font-serif text-2xl font-semibold text-[#242027]">2. Privacy &amp; Discreet Packaging</h2>
+      <p class="text-[#6E6573]">
+        Customer details are used solely for order fulfillment. Parcels are dispatched in plain, unmarked packaging with neutral billing descriptors.
+      </p>
+    </article>
+
+    <article class="rounded-2xl border border-[#242027]/10 p-6 sm:p-8 space-y-2">
+      <h2 class="font-serif text-2xl font-semibold text-[#242027]">3. Hygiene &amp; Returns</h2>
+      <p class="text-[#6E6573]">
+        For safety and hygiene, intimate items cannot be returned once the factory tamper seal is broken, except in cases of manufacturing defects covered under warranty.
+      </p>
+    </article>
+    {% endblock %}
+  </div>
+</section>
+{% endblock %}

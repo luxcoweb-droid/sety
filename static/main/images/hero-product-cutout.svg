@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 560" fill="none">
+  <defs>
+    <linearGradient id="obsidianBody" x1="90" y1="60" x2="330" y2="500" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3B3540"/>
+      <stop offset="35%" stop-color="#242027"/>
+      <stop offset="75%" stop-color="#171419"/>
+      <stop offset="100%" stop-color="#2E2833"/>
+    </linearGradient>
+    <linearGradient id="obsidianHighlight" x1="145" y1="120" x2="215" y2="450" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFEFF4" stop-opacity="0.28"/>
+      <stop offset="45%" stop-color="#FFEFF4" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#FFEFF4" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="roseGoldLabel" x1="150" y1="250" x2="270" y2="430" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFEFF4"/>
+      <stop offset="45%" stop-color="#F2CFD9"/>
+      <stop offset="100%" stop-color="#D9A7B8"/>
+    </linearGradient>
+    <linearGradient id="ringAccent" x1="130" y1="205" x2="290" y2="205" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#9E2A52"/>
+      <stop offset="50%" stop-color="#FFEFF4"/>
+      <stop offset="100%" stop-color="#9E2A52"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Sculpted Luxury Silhouette (Transparent Background) -->
+  <!-- Upper Cap / Ergonomic Head -->
+  <path d="M138 92C138 66 160 48 210 48C260 48 282 66 282 92L286 196C286 204 280 210 272 210H148C140 210 134 204 134 196L138 92Z" fill="url(#obsidianBody)"/>
+  <!-- Cap Specular Rim -->
+  <path d="M150 68C164 56 185 53 210 53C235 53 256 56 270 68" stroke="#FFEFF4" stroke-opacity="0.32" stroke-width="2.5" stroke-linecap="round"/>
+
+  <!-- Precision Collar Ring -->
+  <rect x="135" y="207" width="150" height="7" rx="3.5" fill="url(#ringAccent)" opacity="0.85"/>
+
+  <!-- Main Sculpted Vessel Body -->
+  <path d="M134 218H286L280 476C279 496 263 512 242 512H178C157 512 141 496 140 476L134 218Z" fill="url(#obsidianBody)"/>
+
+  <!-- Soft Specular Light Reflection along Left Edge -->
+  <path d="M148 96L144 472C144 486 154 498 168 502L182 504L185 96H148Z" fill="url(#obsidianHighlight)"/>
+
+  <!-- Signature Rose-Blush Metallic Plate -->
+  <rect x="160" y="254" width="100" height="190" rx="10" fill="url(#roseGoldLabel)"/>
+  <rect x="160.75" y="254.75" width="98.5" height="188.5" rx="9.25" stroke="#242027" stroke-opacity="0.18" stroke-width="1.5"/>
+
+  <!-- Minimalist Engraved Typography on Plate -->
+  <text x="210" y="302" text-anchor="middle" fill="#242027" font-family="Georgia, serif" font-size="18" font-weight="600" letter-spacing="0.22em">SETY</text>
+  <text x="210" y="318" text-anchor="middle" fill="#6E6573" font-family="sans-serif" font-size="6.5" font-weight="600" letter-spacing="0.26em">NAIROBI</text>
+  <line x1="188" y1="336" x2="232" y2="336" stroke="#242027" stroke-opacity="0.25" stroke-width="1"/>
+  <text x="210" y="360" text-anchor="middle" fill="#242027" font-family="sans-serif" font-size="8" font-weight="600" letter-spacing="0.18em">SIGNATURE</text>
+  <text x="210" y="373" text-anchor="middle" fill="#242027" font-family="sans-serif" font-size="7.5" font-weight="500" letter-spacing="0.16em">SERIES</text>
+  <text x="210" y="422" text-anchor="middle" fill="#6E6573" font-family="sans-serif" font-size="6.5" letter-spacing="0.12em">BODY-SAFE SILICONE</text>
+</svg>

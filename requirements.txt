@@ -1,0 +1,7 @@
+Django>=6.1,<6.2
+wagtail>=8.1,<8.2
+Pillow>=13.0
+gunicorn>=25.0
+whitenoise>=6.11
+dj-database-url>=3.0
+psycopg[binary]>=3.2

@@ -1,0 +1,306 @@
+{% extends "main/base.html" %}
+{% load static humanize %}
+
+{% block title %}{{ product.meta_title|default:product.name }} | Sety Kenya{% endblock %}
+{% block meta_description %}{{ product.meta_description|default:product.short_tagline }}{% endblock %}
+
+{% block structured_data %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org/",
+  "@type": "Product",
+  "name": "{{ product.name|escapejs }}",
+  "sku": "{{ product.sku|escapejs }}",
+  "description": "{{ product.short_tagline|escapejs }}",
+  "brand": {
+    "@type": "Brand",
+    "name": "{{ product.brand|default:'Sety Kenya'|escapejs }}"
+  },
+  "offers": {
+    "@type": "Offer",
+    "priceCurrency": "KES",
+    "price": "{{ product.price_kes }}",
+    "availability": "{% if product.is_in_stock %}https://schema.org/InStock{% else %}https://schema.org/OutOfStock{% endif %}"
+  }{% if product.review_count > 0 %},
+  "aggregateRating": {
+    "@type": "AggregateRating",
+    "ratingValue": "{{ product.rating }}",
+    "reviewCount": "{{ product.review_count }}"
+  }{% endif %}
+}
+</script>
+{% endblock %}
+
+{% block main_content %}
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 pt-4 pb-16 sm:pt-8 sm:pb-20">
+  <!-- Breadcrumbs -->
+  <nav aria-label="Breadcrumb" class="text-xs text-[#6E6573] mb-6">
+    <ol class="flex flex-wrap items-center gap-2">
+      <li><a href="{% url 'main:home' %}" class="hover:text-[#242027]">Home</a></li>
+      <li aria-hidden="true">/</li>
+      <li><a href="{% url 'main:shop' %}?category={{ product.category.slug }}" class="hover:text-[#242027]">{{ product.category.name }}</a></li>
+      <li aria-hidden="true">/</li>
+      <li class="font-medium text-[#242027]">{{ product.name }}</li>
+    </ol>
+  </nav>
+
+  <!-- Above the Fold: Minimalist Editorial Buy Box -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-start">
+    <!-- Left: Studio Image Stage -->
+    <div class="lg:col-span-6 space-y-3.5">
+      <div class="relative aspect-[4/4.5] overflow-hidden rounded-3xl bg-[#FFEFF4] p-8 sm:p-12">
+        <div aria-hidden="true" class="pointer-events-none absolute inset-12 rounded-full bg-[#F8F3F1]/85 blur-3xl"></div>
+
+        {% if product.primary_image %}
+          <img
+            id="detail-main-image"
+            src="{% static product.primary_image %}"
+            alt="{{ product.name }}"
+            fetchpriority="high"
+            class="relative z-10 h-full w-full object-contain"
+          >
+        {% endif %}
+
+        {% if product.discount_percentage > 0 %}
+          <span class="absolute top-5 left-5 z-20 rounded-full bg-[#242027] px-3 py-1 text-[10px] font-semibold tracking-wider uppercase text-[#FFEFF4]">
+            -{{ product.discount_percentage }}%
+          </span>
+        {% endif %}
+
+        <button
+          type="button"
+          data-wishlist-toggle
+          data-product-id="{{ product.id }}"
+          data-product-name="{{ product.name }}"
+          aria-label="Save {{ product.name }} to wishlist"
+          aria-pressed="false"
+          class="absolute top-5 right-5 z-20 inline-flex h-11 w-11 items-center justify-center rounded-full bg-[#F8F3F1]/85 backdrop-blur-sm text-[#242027] hover:text-[#9E2A52] transition-colors cursor-pointer"
+        >
+          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+          </svg>
+        </button>
+      </div>
+
+      {% if product.gallery_images.all %}
+      <div class="grid grid-cols-4 gap-3">
+        {% if product.primary_image %}
+          <button type="button" data-gallery-thumb="{% static product.primary_image %}" data-gallery-alt="{{ product.name }}" class="aspect-square overflow-hidden rounded-2xl bg-[#FFEFF4] p-2 ring-2 ring-[#242027] cursor-pointer">
+            <img src="{% static product.primary_image %}" alt="{{ product.name }}" class="h-full w-full object-contain">
+          </button>
+        {% endif %}
+        {% for img in product.gallery_images.all %}
+          <button type="button" data-gallery-thumb="{% static img.image_url %}" data-gallery-alt="{{ img.alt_text|default:product.name }}" class="aspect-square overflow-hidden rounded-2xl bg-[#FFEFF4] p-2 cursor-pointer">
+            <img src="{% static img.image_url %}" alt="{{ img.alt_text|default:product.name }}" loading="lazy" class="h-full w-full object-contain">
+          </button>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Right: Clean Conversion Buy Box -->
+    <div class="lg:col-span-6 lg:pt-2 flex flex-col">
+      <div class="flex items-center gap-3 text-xs text-[#6E6573] mb-3">
+        <span class="uppercase tracking-[0.16em] font-semibold">{{ product.category.name }}</span>
+        <span>•</span>
+        <a href="#reviews" class="inline-flex items-center gap-1 font-medium text-[#242027] hover:text-[#9E2A52] transition-colors">
+          <span aria-hidden="true" class="text-[#9E2A52]">★</span>
+          {{ product.rating|floatformat:1 }}
+          <span class="text-[#6E6573]">({{ product.review_count }})</span>
+        </a>
+      </div>
+
+      <h1 class="font-serif text-4xl sm:text-5xl font-medium text-[#242027] leading-[1.06]">
+        {{ product.name }}
+      </h1>
+
+      <p class="mt-3 text-sm sm:text-base text-[#6E6573] max-w-lg">
+        {{ product.short_tagline }}
+      </p>
+
+      <!-- Price in KES -->
+      <div class="mt-6 flex flex-wrap items-baseline gap-3">
+        <span class="text-2xl sm:text-3xl font-semibold tracking-tight text-[#242027]">
+          KES {{ product.price_kes|intcomma }}
+        </span>
+        {% if product.compare_at_price_kes %}
+          <span class="text-base text-[#6E6573] line-through">
+            KES {{ product.compare_at_price_kes|intcomma }}
+          </span>
+          <span class="text-xs font-semibold text-[#9E2A52]">
+            Save KES {{ product.savings_kes|intcomma }}
+          </span>
+        {% endif %}
+      </div>
+
+      {% if product.is_low_stock %}
+        <p class="mt-2 text-xs font-semibold text-[#9E2A52]">
+          Only {{ product.stock_quantity }} left in stock
+        </p>
+      {% elif not product.is_in_stock %}
+        <p class="mt-2 text-xs font-semibold text-[#6E6573]">
+          Currently out of stock
+        </p>
+      {% endif %}
+
+      <!-- Color Finish Selector -->
+      {% if product.color_list %}
+      <div class="mt-7">
+        <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#6E6573] mb-2.5">Finish</p>
+        <div class="flex flex-wrap gap-2">
+          {% for color in product.color_list %}
+            <button
+              type="button"
+              data-color-option="{{ color }}"
+              class="rounded-full border px-4 py-2 text-xs font-semibold transition-colors cursor-pointer {% if forloop.first %}is-selected bg-[#242027] text-[#FFEFF4] border-[#242027]{% else %}bg-[#F8F3F1] text-[#242027] border-[#E8DCE0] hover:border-[#242027]{% endif %}"
+            >
+              {{ color }}
+            </button>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Quantity & Primary CTA -->
+      <div class="mt-7 flex items-center gap-3">
+        <div class="inline-flex items-center justify-between rounded-full border border-[#242027]/15 px-2 py-1.5 w-28 sm:w-32 shrink-0">
+          <button type="button" data-qty-step="-1" aria-label="Decrease quantity" class="h-9 w-9 rounded-full text-base font-semibold text-[#242027] hover:bg-[#F8F3F1] cursor-pointer">−</button>
+          <input id="detail-qty-input" type="number" min="1" max="{{ product.stock_quantity|default:10 }}" value="1" aria-label="Quantity" class="w-8 bg-transparent text-center text-sm font-semibold text-[#242027] focus:outline-none">
+          <button type="button" data-qty-step="1" aria-label="Increase quantity" class="h-9 w-9 rounded-full text-base font-semibold text-[#242027] hover:bg-[#F8F3F1] cursor-pointer">+</button>
+        </div>
+
+        <button
+          type="button"
+          data-add-to-bag
+          data-product-id="{{ product.id }}"
+          data-product-name="{{ product.name }}"
+          data-product-price="{{ product.price_kes }}"
+          data-product-url="{{ product.get_absolute_url }}"
+          data-product-image="{% if product.primary_image %}{% static product.primary_image %}{% endif %}"
+          {% if not product.is_in_stock %}disabled{% endif %}
+          class="flex-1 rounded-full bg-[#242027] px-6 sm:px-8 py-4 text-xs sm:text-sm font-semibold tracking-wide text-[#FFEFF4] shadow-[0_14px_30px_-10px_rgba(36,32,39,0.45)] hover:bg-[#3A333F] active:scale-[0.99] transition-all cursor-pointer disabled:opacity-50"
+        >
+          {% if product.is_in_stock %}Add to Bag — KES {{ product.price_kes|intcomma }}{% else %}Out of Stock{% endif %}
+        </button>
+      </div>
+
+      <!-- Quiet Kenya Discreetness & Delivery Strip -->
+      <div class="mt-8 pt-6 border-t border-[#242027]/10 space-y-2.5 text-xs sm:text-sm text-[#6E6573]">
+        <p><strong class="font-semibold text-[#242027]">100% Plain Box</strong> — Zero logos or product names on the parcel.</p>
+        {% if product.same_day_nairobi %}
+          <p><strong class="font-semibold text-[#242027]">Same-Day Nairobi</strong> — 1–3 hr rider dispatch{% if product.pay_on_delivery %} • M-Pesa / Pay on delivery{% endif %}.</p>
+        {% endif %}
+        <p><strong class="font-semibold text-[#242027]">Countrywide</strong> — {{ product.countrywide_delivery_eta }}.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Below the Fold: Editorial Description, Care & Specifications -->
+  <div class="mt-16 pt-12 border-t border-[#242027]/10 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14">
+    <!-- Left: Full Description & Collapsible Care / Box Details -->
+    <div class="lg:col-span-7 space-y-8">
+      <div>
+        <h2 class="font-serif text-3xl font-medium text-[#242027] mb-4">About This Piece</h2>
+        <p class="text-sm sm:text-base leading-relaxed text-[#242027]/85 whitespace-pre-line">
+          {{ product.description }}
+        </p>
+      </div>
+
+      <div class="divide-y divide-[#242027]/10 border-y border-[#242027]/10">
+        <details class="group py-4" open>
+          <summary class="flex items-center justify-between cursor-pointer list-none font-serif text-xl font-medium text-[#242027]">
+            <span>What's in the Box</span>
+            <span class="text-lg text-[#6E6573] transition-transform group-open:rotate-45">+</span>
+          </summary>
+          <p class="mt-2.5 text-xs sm:text-sm text-[#6E6573] leading-relaxed">
+            {{ product.whats_in_the_box }}
+          </p>
+        </details>
+
+        <details class="group py-4">
+          <summary class="flex items-center justify-between cursor-pointer list-none font-serif text-xl font-medium text-[#242027]">
+            <span>Care &amp; Hygiene</span>
+            <span class="text-lg text-[#6E6573] transition-transform group-open:rotate-45">+</span>
+          </summary>
+          <p class="mt-2.5 text-xs sm:text-sm text-[#6E6573] leading-relaxed">
+            {{ product.care_instructions }}
+          </p>
+        </details>
+      </div>
+    </div>
+
+    <!-- Right: Minimalist Specifications Card -->
+    <div class="lg:col-span-5">
+      <div class="rounded-3xl border border-[#242027]/10 p-6 sm:p-8">
+        <h2 class="font-serif text-2xl sm:text-3xl font-medium text-[#242027] mb-5">Specifications</h2>
+        <dl class="divide-y divide-[#242027]/10 text-xs sm:text-sm">
+          <div class="py-3 flex justify-between gap-4">
+            <dt class="text-[#6E6573]">Material</dt>
+            <dd class="font-semibold text-[#242027] text-right">{{ product.get_material_display }}</dd>
+          </div>
+          <div class="py-3 flex justify-between gap-4">
+            <dt class="text-[#6E6573]">Power</dt>
+            <dd class="font-semibold text-[#242027] text-right">{{ product.get_power_source_display }}</dd>
+          </div>
+          <div class="py-3 flex justify-between gap-4">
+            <dt class="text-[#6E6573]">Waterproof</dt>
+            <dd class="font-semibold text-[#242027] text-right">{{ product.get_waterproof_rating_display }}</dd>
+          </div>
+          <div class="py-3 flex justify-between gap-4">
+            <dt class="text-[#6E6573]">Noise Level</dt>
+            <dd class="font-semibold text-[#242027] text-right">{{ product.get_noise_level_display }}</dd>
+          </div>
+          {% if product.vibration_modes %}
+          <div class="py-3 flex justify-between gap-4">
+            <dt class="text-[#6E6573]">Modes</dt>
+            <dd class="font-semibold text-[#242027] text-right">{{ product.vibration_modes }}</dd>
+          </div>
+          {% endif %}
+          {% if product.dimensions_cm %}
+          <div class="py-3 flex justify-between gap-4">
+            <dt class="text-[#6E6573]">Dimensions</dt>
+            <dd class="font-semibold text-[#242027] text-right">{{ product.dimensions_cm }}</dd>
+          </div>
+          {% endif %}
+        </dl>
+      </div>
+    </div>
+  </div>
+
+  <!-- Verified Customer Reviews -->
+  <section id="reviews" class="mt-16 pt-12 border-t border-[#242027]/10">
+    <h2 class="font-serif text-3xl font-medium text-[#242027] mb-6">Verified Reviews</h2>
+    {% if reviews %}
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        {% for review in reviews %}
+          <article class="rounded-3xl border border-[#242027]/10 p-6 space-y-2.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold text-[#9E2A52]">★★★★★</span>
+              {% if review.verified_purchase %}
+                <span class="text-[#1F6E4A] font-semibold">✓ Verified</span>
+              {% endif %}
+            </div>
+            <h3 class="font-serif text-xl font-medium text-[#242027]">{{ review.title }}</h3>
+            <p class="text-xs sm:text-sm text-[#6E6573] leading-relaxed">{{ review.comment }}</p>
+            <p class="pt-1 text-xs font-semibold text-[#242027]">{{ review.reviewer_name }}</p>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="text-sm text-[#6E6573]">Be the first to review {{ product.name }}.</p>
+    {% endif %}
+  </section>
+
+  <!-- Related Products -->
+  {% if related_products %}
+  <section class="mt-16 pt-12 border-t border-[#242027]/10">
+    <h2 class="font-serif text-3xl font-medium text-[#242027] mb-8">Pair It With</h2>
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-6">
+      {% for rel in related_products %}
+        {% include "main/inclusions/product_card.html" with product=rel %}
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+</section>
+{% endblock %}

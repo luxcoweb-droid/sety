@@ -1,0 +1,188 @@
+{% extends "main/base.html" %}
+{% load static humanize %}
+
+{% block title %}{% if active_category %}{{ active_category.name }} — {% endif %}Shop Discreet Intimate Wellness | Sety Kenya{% endblock %}
+{% block meta_description %}Browse body-safe vibrators, couples toys, and water-based lubricants in Kenya. Filter by price in KES, waterproof rating, USB rechargeable, and same-day Nairobi delivery.{% endblock %}
+
+{% block main_content %}
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 pt-4 pb-16 sm:pt-8 sm:pb-20">
+  <!-- Breadcrumbs -->
+  <nav aria-label="Breadcrumb" class="text-xs text-[#6E6573] mb-4">
+    <ol class="flex items-center gap-2">
+      <li><a href="{% url 'main:home' %}" class="hover:text-[#242027]">Home</a></li>
+      <li aria-hidden="true">/</li>
+      <li><a href="{% url 'main:shop' %}" class="hover:text-[#242027]">Shop</a></li>
+      {% if active_category %}
+        <li aria-hidden="true">/</li>
+        <li class="font-medium text-[#242027]">{{ active_category.name }}</li>
+      {% endif %}
+    </ol>
+  </nav>
+
+  <!-- Editorial Header & Search -->
+  <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b border-[#242027]/10">
+    <div>
+      <h1 class="font-serif text-4xl sm:text-5xl lg:text-[3.5rem] font-medium leading-[1.05] text-[#242027]">
+        {% if active_category %}{{ active_category.name }}{% else %}All Essentials{% endif %}
+      </h1>
+      <!-- <p class="mt-2 max-w-xl text-xs sm:text-sm text-[#6E6573]">
+        {% if active_category and active_category.tagline %}
+          {{ active_category.tagline }}
+        {% else %}
+          Whisper-quiet, medical-grade silicone and botanical formulas shipped in plain unmarked boxes across Kenya.
+        {% endif %}
+      </p> -->
+    </div>
+
+    <!-- Discreet Search Bar -->
+    <form method="get" action="{% url 'main:shop' %}" class="w-full lg:w-80">
+      {% if active_category %}
+        <input type="hidden" name="category" value="{{ active_category.slug }}">
+      {% endif %}
+      {% if sort %}
+        <input type="hidden" name="sort" value="{{ sort }}">
+      {% endif %}
+      <div class="flex items-center rounded-full bg-[#F8F3F1] border border-[#242027]/15 px-4 py-2.5 focus-within:border-[#242027] transition-colors">
+        <label for="shop-search-input" class="sr-only">Search products</label>
+        <svg class="h-4 w-4 text-[#6E6573] shrink-0 mr-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z"/>
+        </svg>
+        <input
+          id="shop-search-input"
+          type="search"
+          name="q"
+          value="{{ request.GET.q|default:'' }}"
+          placeholder="Search toys, lubes, couples..."
+          class="w-full bg-transparent text-xs sm:text-sm text-[#242027] placeholder-[#6E6573] focus:outline-none"
+        >
+        {% if request.GET.q %}
+          <a href="{% url 'main:shop' %}{% if active_category %}?category={{ active_category.slug }}{% endif %}" aria-label="Clear search" class="text-xs text-[#6E6573] hover:text-[#242027] px-1.5">✕</a>
+        {% endif %}
+      </div>
+    </form>
+  </div>
+
+  <!-- Category Pills -->
+  <div class="flex items-center gap-2 overflow-x-auto py-5 no-scrollbar">
+    <a
+      href="{% url 'main:shop' %}"
+      class="shrink-0 rounded-full px-4 py-2 text-xs font-semibold transition-colors {% if not active_category %}bg-[#242027] text-[#FFEFF4]{% else %}bg-transparent border border-[#242027]/15 text-[#242027] hover:border-[#242027]{% endif %}"
+    >
+      All
+    </a>
+    {% for cat in categories %}
+      <a
+        href="{% url 'main:shop' %}?category={{ cat.slug }}"
+        class="shrink-0 rounded-full px-4 py-2 text-xs font-semibold transition-colors {% if active_category and active_category.id == cat.id %}bg-[#242027] text-[#FFEFF4]{% else %}bg-transparent border border-[#242027]/15 text-[#242027] hover:border-[#242027]{% endif %}"
+      >
+        {{ cat.name }}
+      </a>
+    {% endfor %}
+  </div>
+
+  <!-- Minimal Filter & Sort Bar -->
+  <form method="get" action="{% url 'main:shop' %}" class="mb-8 border-y border-[#242027]/10 py-3.5">
+    {% if active_category %}
+      <input type="hidden" name="category" value="{{ active_category.slug }}">
+    {% endif %}
+    {% if request.GET.q %}
+      <input type="hidden" name="q" value="{{ request.GET.q }}">
+    {% endif %}
+
+    <!-- Top Controls Row (Count + Mobile Filter Toggle + Sort) -->
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <span class="text-xs font-medium text-[#6E6573]">
+          <strong class="text-[#242027]">{{ products|length }}</strong> item{{ products|length|pluralize }}
+        </span>
+
+        <button
+          id="shop-filter-toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="shop-filter-panel"
+          class="lg:hidden inline-flex items-center gap-1.5 rounded-full border border-[#242027]/15 px-3.5 py-1.5 text-xs font-semibold text-[#242027] cursor-pointer"
+        >
+          <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 4h18M6 12h12M10 20h4"/>
+          </svg>
+          <span>Filters</span>
+        </button>
+
+        {% if request.GET.q or request.GET.waterproof or request.GET.usb or request.GET.nairobi or request.GET.offer or price_tier or active_category %}
+          <a href="{% url 'main:shop' %}" class="text-xs font-semibold text-[#9E2A52] underline underline-offset-4">
+            Clear all
+          </a>
+        {% endif %}
+      </div>
+
+      <div class="flex items-center gap-2">
+        <label for="sort-select" class="text-xs text-[#6E6573] hidden sm:inline">Sort:</label>
+        <select
+          id="sort-select"
+          name="sort"
+          data-auto-submit
+          class="rounded-full border border-[#242027]/15 bg-transparent px-3.5 py-1.5 text-xs font-semibold text-[#242027] focus:outline-none cursor-pointer"
+        >
+          <option value="bestsellers" {% if sort == 'bestsellers' %}selected{% endif %}>Bestsellers</option>
+          <option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+          <option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+          <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Newest</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Filter Pills Panel (Always Visible on Desktop, Toggleable on Mobile) -->
+    <div id="shop-filter-panel" class="hidden lg:flex flex-wrap items-center gap-2.5 pt-3.5 mt-3.5 border-t border-[#242027]/10 text-xs">
+      <select
+        name="price"
+        aria-label="Filter by price in KES"
+        data-auto-submit
+        class="rounded-full border border-[#242027]/15 bg-transparent px-3.5 py-1.5 font-medium text-[#242027] focus:outline-none cursor-pointer"
+      >
+        <option value="" {% if not price_tier %}selected{% endif %}>Any Price (KES)</option>
+        <option value="under_3500" {% if price_tier == 'under_3500' %}selected{% endif %}>Under KES 3,500</option>
+        <option value="3500_7000" {% if price_tier == '3500_7000' %}selected{% endif %}>KES 3,500 – 7,000</option>
+        <option value="over_7000" {% if price_tier == 'over_7000' %}selected{% endif %}>KES 7,000+</option>
+      </select>
+
+      <label class="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 cursor-pointer transition-colors {% if request.GET.waterproof == '1' %}bg-[#242027] text-[#FFEFF4]{% else %}border border-[#242027]/15 text-[#242027]{% endif %}">
+        <input type="checkbox" name="waterproof" value="1" {% if request.GET.waterproof == '1' %}checked{% endif %} data-auto-submit class="sr-only">
+        <span>Waterproof</span>
+      </label>
+
+      <label class="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 cursor-pointer transition-colors {% if request.GET.usb == '1' %}bg-[#242027] text-[#FFEFF4]{% else %}border border-[#242027]/15 text-[#242027]{% endif %}">
+        <input type="checkbox" name="usb" value="1" {% if request.GET.usb == '1' %}checked{% endif %} data-auto-submit class="sr-only">
+        <span>USB Rechargeable</span>
+      </label>
+
+      <label class="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 cursor-pointer transition-colors {% if request.GET.nairobi == '1' %}bg-[#242027] text-[#FFEFF4]{% else %}border border-[#242027]/15 text-[#242027]{% endif %}">
+        <input type="checkbox" name="nairobi" value="1" {% if request.GET.nairobi == '1' %}checked{% endif %} data-auto-submit class="sr-only">
+        <span>Same-Day Nairobi</span>
+      </label>
+
+      <label class="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 cursor-pointer transition-colors {% if request.GET.offer == '1' %}bg-[#9E2A52] text-[#FFEFF4]{% else %}border border-[#242027]/15 text-[#242027]{% endif %}">
+        <input type="checkbox" name="offer" value="1" {% if request.GET.offer == '1' %}checked{% endif %} data-auto-submit class="sr-only">
+        <span>On Offer</span>
+      </label>
+    </div>
+  </form>
+
+  <!-- Product Grid (2 per row on phone, 4 on desktop) -->
+  {% if products %}
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-6">
+      {% for product in products %}
+        {% include "main/inclusions/product_card.html" with product=product %}
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="rounded-3xl border border-[#242027]/10 p-12 text-center">
+      <h2 class="font-serif text-2xl sm:text-3xl font-medium text-[#242027]">No matching essentials found</h2>
+      <p class="mt-2 text-xs sm:text-sm text-[#6E6573]">Try clearing a filter or searching with another keyword.</p>
+      <a href="{% url 'main:shop' %}" class="mt-6 inline-flex rounded-full bg-[#242027] px-6 py-3 text-xs font-semibold text-[#FFEFF4]">
+        View All Essentials
+      </a>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

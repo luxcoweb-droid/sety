@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block body_content %}
+  {% block header_wrapper %}
+    {% include "main/inclusions/header.html" %}
+  {% endblock %}
+
+  <main id="main-content" class="flex-1">
+    {% block main_content %}{% endblock %}
+  </main>
+
+  {% include "main/inclusions/footer.html" %}
+{% endblock %}
+
+{% block extra_scripts %}
+  <script src="{% static 'main/js/store.js' %}?v=3" defer></script>
+  {% block main_scripts %}{% endblock %}
+{% endblock %}

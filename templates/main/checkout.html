@@ -1,0 +1,241 @@
+{% extends "main/base.html" %}
+{% load static humanize %}
+
+{% block title %}Checkout — Sety Kenya{% endblock %}
+{% block meta_description %}Complete your discreet Sety Kenya order. Email and phone reconciliation with plain unmarked delivery.{% endblock %}
+
+{% block main_content %}
+<section class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-10 pt-6 pb-20 sm:pt-10 sm:pb-28">
+  <nav aria-label="Breadcrumb" class="text-xs text-[#6E6573] mb-6">
+    <ol class="flex items-center gap-2">
+      <li><a href="{% url 'main:home' %}" class="hover:text-[#242027]">Home</a></li>
+      <li aria-hidden="true">/</li>
+      <li><a href="{% url 'main:cart' %}" class="hover:text-[#242027]">Bag</a></li>
+      <li aria-hidden="true">/</li>
+      <li class="font-medium text-[#242027]">Checkout</li>
+    </ol>
+  </nav>
+
+  <div class="pb-8 border-b border-[#242027]/10">
+    <h1 class="font-serif text-4xl sm:text-5xl font-medium text-[#242027]">Checkout</h1>
+    <p class="mt-2.5 max-w-xl text-xs sm:text-sm text-[#6E6573] leading-relaxed">
+      We collect your email and phone number strictly for discreet order confirmation and payment reconciliation.
+    </p>
+  </div>
+
+  {% if error_message %}
+    <div role="alert" class="mt-6 rounded-2xl border border-[#9E2A52]/30 bg-[#FFEFF4] px-5 py-4 text-xs sm:text-sm font-medium text-[#9E2A52]">
+      {{ error_message }}
+    </div>
+  {% endif %}
+
+  <form
+    id="checkout-form"
+    method="post"
+    action="{% url 'main:checkout' %}"
+    data-has-items="{% if checkout_items %}1{% else %}0{% endif %}"
+    class="mt-10 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start"
+  >
+    {% csrf_token %}
+    <input type="hidden" name="cart_payload" id="checkout-cart-payload" value="{{ raw_cart_json|default:'[]' }}">
+
+    <!-- Left: Spacious Customer & Delivery Form -->
+    <div class="lg:col-span-7 space-y-10">
+      <!-- Section 1: Contact -->
+      <div class="space-y-5">
+        <div class="flex items-baseline justify-between border-b border-[#242027]/10 pb-3">
+          <h2 class="font-serif text-2xl sm:text-3xl font-medium text-[#242027]">1. Contact &amp; Reconciliation</h2>
+          <span class="text-[11px] text-[#6E6573]">Required</span>
+        </div>
+
+        <div class="space-y-5 pt-1">
+          <div>
+            <label for="id_full_name" class="block text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6E6573] mb-2">
+              Full Name
+            </label>
+            <input
+              id="id_full_name"
+              type="text"
+              name="full_name"
+              required
+              value="{{ form_data.full_name|default:'' }}"
+              placeholder="e.g. Amina Mwangi"
+              class="w-full rounded-xl border border-[#242027]/15 bg-[#F8F3F1] px-4 py-3.5 text-sm text-[#242027] placeholder-[#6E6573]/60 focus:border-[#242027] focus:ring-1 focus:ring-[#242027]/20 focus:outline-none transition-all"
+            >
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div>
+              <label for="id_email" class="block text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6E6573] mb-2">
+                Email Address
+              </label>
+              <input
+                id="id_email"
+                type="email"
+                name="email"
+                required
+                value="{{ form_data.email|default:'' }}"
+                placeholder="you@example.com"
+                class="w-full rounded-xl border border-[#242027]/15 bg-[#F8F3F1] px-4 py-3.5 text-sm text-[#242027] placeholder-[#6E6573]/60 focus:border-[#242027] focus:ring-1 focus:ring-[#242027]/20 focus:outline-none transition-all"
+              >
+            </div>
+
+            <div>
+              <label for="id_phone" class="block text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6E6573] mb-2">
+                Phone Number (M-Pesa / Calls)
+              </label>
+              <input
+                id="id_phone"
+                type="tel"
+                name="phone"
+                required
+                value="{{ form_data.phone|default:'' }}"
+                placeholder="+254 7XX XXX XXX"
+                class="w-full rounded-xl border border-[#242027]/15 bg-[#F8F3F1] px-4 py-3.5 text-sm text-[#242027] placeholder-[#6E6573]/60 focus:border-[#242027] focus:ring-1 focus:ring-[#242027]/20 focus:outline-none transition-all"
+              >
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 2: Delivery -->
+      <div class="space-y-5">
+        <div class="flex items-baseline justify-between border-b border-[#242027]/10 pb-3">
+          <h2 class="font-serif text-2xl sm:text-3xl font-medium text-[#242027]">2. Discreet Delivery</h2>
+          <span class="text-[11px] text-[#6E6573]">100% Unmarked Box</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+          <label class="flex items-start gap-3.5 rounded-2xl border border-[#242027]/15 p-4 sm:p-5 cursor-pointer has-[:checked]:border-[#242027] has-[:checked]:bg-[#FFEFF4]/40 transition-all">
+            <input
+              type="radio"
+              name="delivery_zone"
+              value="nairobi"
+              {% if delivery_zone != 'countrywide' %}checked{% endif %}
+              data-delivery-zone
+              class="mt-1 accent-[#242027]"
+            >
+            <div>
+              <span class="block text-sm font-semibold text-[#242027]">Nairobi Same-Day Rider</span>
+              <span class="block text-xs text-[#6E6573] mt-1">1–3 hrs • KES 300 (Free over KES 8,000)</span>
+            </div>
+          </label>
+
+          <label class="flex items-start gap-3.5 rounded-2xl border border-[#242027]/15 p-4 sm:p-5 cursor-pointer has-[:checked]:border-[#242027] has-[:checked]:bg-[#FFEFF4]/40 transition-all">
+            <input
+              type="radio"
+              name="delivery_zone"
+              value="countrywide"
+              {% if delivery_zone == 'countrywide' %}checked{% endif %}
+              data-delivery-zone
+              class="mt-1 accent-[#242027]"
+            >
+            <div>
+              <span class="block text-sm font-semibold text-[#242027]">Countrywide Courier</span>
+              <span class="block text-xs text-[#6E6573] mt-1">24–48 hrs (G4S / Fargo) • KES 450</span>
+            </div>
+          </label>
+        </div>
+
+        <div>
+          <label for="id_delivery_address" class="block text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6E6573] mb-2">
+            Delivery Location / Estate / Town
+          </label>
+          <textarea
+            id="id_delivery_address"
+            name="delivery_address"
+            rows="3"
+            required
+            placeholder="e.g. Kilimani, Dennis Pritt Rd, Apt 4B (or Mombasa G4S pickup)"
+            class="w-full rounded-xl border border-[#242027]/15 bg-[#F8F3F1] px-4 py-3.5 text-sm text-[#242027] placeholder-[#6E6573]/60 focus:border-[#242027] focus:ring-1 focus:ring-[#242027]/20 focus:outline-none transition-all"
+          >{{ form_data.delivery_address|default:'' }}</textarea>
+        </div>
+
+        <div>
+          <label for="id_delivery_notes" class="block text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6E6573] mb-2">
+            Discreet Instructions <span class="normal-case font-normal">(Optional)</span>
+          </label>
+          <input
+            id="id_delivery_notes"
+            type="text"
+            name="delivery_notes"
+            value="{{ form_data.delivery_notes|default:'' }}"
+            placeholder="e.g. Call on arrival, leave with reception"
+            class="w-full rounded-xl border border-[#242027]/15 bg-[#F8F3F1] px-4 py-3.5 text-sm text-[#242027] placeholder-[#6E6573]/60 focus:border-[#242027] focus:ring-1 focus:ring-[#242027]/20 focus:outline-none transition-all"
+          >
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Authoritative Server-Rendered Order Summary -->
+    <aside
+      id="checkout-summary-box"
+      data-subtotal-kes="{{ subtotal_kes|default:0 }}"
+      class="lg:col-span-5 lg:sticky lg:top-28 rounded-3xl border border-[#242027]/12 p-6 sm:p-8 space-y-6"
+    >
+      <div class="flex items-baseline justify-between">
+        <h2 class="font-serif text-2xl sm:text-3xl font-medium text-[#242027]">Order Summary</h2>
+        <a href="{% url 'main:cart' %}" class="text-xs font-medium text-[#6E6573] underline underline-offset-4 hover:text-[#242027]">Edit bag</a>
+      </div>
+
+      <div class="divide-y divide-[#242027]/10 text-xs sm:text-sm">
+        {% if checkout_items %}
+          {% for item in checkout_items %}
+            <div class="py-3.5 flex items-center justify-between gap-4">
+              <div class="min-w-0">
+                <p class="font-medium text-[#242027] truncate">
+                  {{ item.qty }}× {{ item.product.name }}
+                </p>
+                {% if item.color and item.color != 'Default' %}
+                  <p class="text-[11px] text-[#6E6573] mt-0.5">{{ item.color }}</p>
+                {% endif %}
+              </div>
+              <span class="font-semibold text-[#242027] shrink-0">
+                KES {{ item.line_total_kes|intcomma }}
+              </span>
+            </div>
+          {% endfor %}
+        {% else %}
+          <p class="py-4 text-[#6E6573]">
+            Your bag is empty. <a href="{% url 'main:shop' %}" class="underline text-[#242027]">Browse essentials</a>
+          </p>
+        {% endif %}
+      </div>
+
+      <dl class="space-y-3 text-sm border-t border-[#242027]/10 pt-5">
+        <div class="flex justify-between">
+          <dt class="text-[#6E6573]">Subtotal</dt>
+          <dd id="checkout-subtotal" class="font-semibold text-[#242027]">KES {{ subtotal_kes|default:0|intcomma }}</dd>
+        </div>
+        <div class="flex justify-between">
+          <dt class="text-[#6E6573]">Delivery</dt>
+          <dd id="checkout-delivery-fee" class="font-semibold text-[#242027]">
+            {% if checkout_items %}
+              {% if delivery_fee_kes == 0 %}Free{% else %}KES {{ delivery_fee_kes|intcomma }}{% endif %}
+            {% else %}
+              KES 0
+            {% endif %}
+          </dd>
+        </div>
+        <div class="flex justify-between pt-3.5 border-t border-[#242027]/10 text-base">
+          <dt class="font-semibold text-[#242027]">Total</dt>
+          <dd id="checkout-total" class="text-xl font-bold text-[#242027]">KES {{ total_kes|default:0|intcomma }}</dd>
+        </div>
+      </dl>
+
+      <button
+        type="submit"
+        id="checkout-submit-btn"
+        {% if not checkout_items %}disabled{% endif %}
+        class="flex w-full items-center justify-center rounded-full bg-[#242027] px-8 py-4 text-xs sm:text-sm font-semibold tracking-wide text-[#FFEFF4] shadow-[0_14px_30px_-10px_rgba(36,32,39,0.4)] hover:bg-[#3A333F] transition-all cursor-pointer disabled:opacity-50"
+      >
+        Place Discreet Order
+      </button>
+
+      <p class="text-[11px] text-center text-[#6E6573] leading-relaxed">
+        An order confirmation with payment reconciliation instructions will be emailed to you immediately.
+      </p>
+    </aside>
+  </form>
+</section>
+{% endblock %}
